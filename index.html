@@ -783,7 +783,7 @@ function PlaneMap(el, b) {
 }
 function LeafMap(el, b) {
   const map = L.map(el, {zoomSnap: 0.5, attributionControl: true});
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", {attribution: "&copy; OpenStreetMap contributors &copy; CARTO", subdomains: "abcd", maxZoom: 12}).addTo(map);
+  L.tileLayer("https://basemaps.cartocdn.com/rastertiles/light_nolabels/{z}/{x}/{y}{r}.png?key=cb1_5ms8_1_ad3a7b8471d3782e2a60b799", {attribution: "&copy; OpenStreetMap contributors &copy; CARTO", subdomains: "abcd", maxZoom: 12}).addTo(map);
   map.fitBounds(b); let gm = null;
   return {
     onClick(cb) { map.on("click", e => cb([e.latlng.lat, e.latlng.lng])); },
