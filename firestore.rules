@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // One profile per anonymous user. Anyone can read; only the owner can write.
+    match /players/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'xp', 'streak'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 20
+        && request.resource.data.xp is int
+        && request.resource.data.xp >= 0 && request.resource.data.xp <= 5000000
+        && request.resource.data.streak is int
+        && request.resource.data.streak >= 0 && request.resource.data.streak <= 3650
+        && (resource == null || request.resource.data.xp >= resource.data.xp);
+      allow delete: if false;
+    }
+
+    // Christian Daily (play.html): one score per user, per game, per day.
+    match /hub/{day}/{game}/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && game in ['concord', 'who', 'first', 'pin', 'verse', 'order']
+        && request.resource.data.keys().hasOnly(['name', 'score'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 20
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0 && request.resource.data.score <= 500;
+      // The running total for the day may rise as more games are finished.
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && game == 'total'
+        && request.resource.data.keys().hasOnly(['name', 'score', 'games'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 20
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0 && request.resource.data.score <= 3000
+        && request.resource.data.games is int
+        && request.resource.data.games >= 1 && request.resource.data.games <= 6
+        && (resource == null || request.resource.data.score >= resource.data.score);
+      allow delete: if false;
+    }
+  }
+}

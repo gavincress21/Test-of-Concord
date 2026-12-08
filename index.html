@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christian Daily</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Spectral:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#eef0f4;--sf:#fff;--ink:#15171d;--mut:#5a6070;--ln:#d5d9e2;--acc-l:#2b4a9b;--acc-d:#8aa6f0;--acc:var(--acc-l);--on:#fff;--good:#1f7a43;--bad:#b3261e;--mid:#8a6410;
+  --serif:"Spectral",Georgia,"Times New Roman",serif;--ui:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#12141a;--sf:#1b1e27;--ink:#eceef3;--mut:#9aa1b2;--ln:#2c3140;--acc:var(--acc-d);--on:#0d0f14;--good:#6fd08f;--bad:#ff8a80;--mid:#e6c25a}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.5 var(--ui)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 70px}
+h1{font:700 2.1rem/1.1 var(--serif);margin:0;letter-spacing:-.01em}
+h2{font:600 1.35rem/1.2 var(--serif);margin:26px 0 8px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.day{color:var(--mut);margin:6px 0 0;font-size:.95rem}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--acc);margin-right:.4em;vertical-align:-.05em}
+.chip{background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:5px 12px;font-size:.85rem;text-align:right;white-space:nowrap}
+.chip b{display:block;font-family:var(--serif);font-size:1rem}
+.tabs{display:flex;gap:22px;margin:18px 0 16px;border-bottom:1px solid var(--ln)}
+.tab{background:none;border:0;padding:8px 0;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
+.board{background:#0e1014;border:2px solid var(--acc);border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;box-shadow:inset 0 0 0 3px #0e1014,inset 0 0 0 4px #2a2d36}
+.plate{background:#171a21;border:1px solid #2d313c;border-radius:6px;padding:8px 0 7px;text-align:center;color:#e9cf86}
+.plate small{display:block;font-size:.7rem;color:#a2a8b6;margin-bottom:1px}
+.plate b{display:block;font:600 1.6rem/1.15 var(--serif)}
+.plate.todo b{color:#4b505d}
+.boardcap{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem;margin:8px 2px 0}
+.list{margin:6px 0 0;padding:0;list-style:none}
+.gr{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--ln)}
+.gr .t{flex:1;min-width:0}
+.gr h3{font:600 1.2rem/1.2 var(--serif);margin:0}
+.gr p{margin:2px 0 0;color:var(--mut);font-size:.92rem}
+.btn{background:var(--acc);color:var(--on);border:0;border-radius:9px;padding:10px 18px;font-weight:700}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--ln)}
+.btn[disabled]{opacity:.45;cursor:default}
+.done{text-align:right;font-weight:700;font-family:var(--serif);font-size:1.15rem;line-height:1.2}
+.done small{display:block;font:400 .8rem var(--ui);color:var(--mut)}
+.note{color:var(--mut);font-size:.92rem}
+.bar{height:5px;background:var(--ln);border-radius:3px;overflow:hidden;margin:2px 0 14px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem}
+.q{font:600 1.35rem/1.35 var(--serif);margin:10px 0 14px}
+.verse{font:italic 400 1.3rem/1.5 var(--serif);margin:12px 0 16px;padding-left:14px;border-left:3px solid var(--acc)}
+.clues{margin:10px 0 16px;padding-left:1.2em;font:400 1.15rem/1.45 var(--serif)}
+.clues li{margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.opt.good{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+.opt.bad{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad);opacity:.75}
+.opt[disabled]{cursor:default}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair .opt{padding:20px 12px;font:600 1.15rem/1.3 var(--serif);text-align:center;margin:0}
+.pair .opt small{display:block;font:700 1rem var(--ui);margin-top:8px;color:var(--mut)}
+.fb{margin:12px 0;padding:10px 12px;border-radius:9px;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.map{height:min(52vh,420px);border-radius:10px;overflow:hidden;border:1px solid var(--ln);background:#dfe6ee}
+.ord{display:flex;gap:10px;align-items:center}
+.ord .n{flex:none;width:1.9em;height:1.9em;border-radius:50%;border:2px solid var(--ln);display:grid;place-items:center;font-weight:700;font-size:.95rem}
+.ord.on .n{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.ord.good .n{background:var(--good);color:#fff;border-color:var(--good)}
+.ord.bad .n{background:var(--bad);color:#fff;border-color:var(--bad)}
+.ord .y{margin-left:auto;color:var(--mut);font-weight:700;font-size:.9rem}
+.big{font:700 3rem/1 var(--serif);margin:4px 0}
+.grid{font-size:1.5rem;letter-spacing:3px;margin:6px 0 10px}
+.sub{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.sub button{background:none;border:1px solid var(--ln);border-radius:999px;padding:5px 12px;font-size:.88rem}
+.sub button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.lb{display:flex;gap:10px;padding:9px 8px;border-bottom:1px solid var(--ln)}
+.lb .r{width:2em;color:var(--mut)}.lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .v{font-weight:700;font-variant-numeric:tabular-nums}
+.lb.me{background:color-mix(in srgb,var(--acc) 16%,transparent);font-weight:700}
+.xp{height:9px;background:var(--ln);border-radius:5px;overflow:hidden;margin:8px 0 4px}.xp i{display:block;height:100%;background:var(--acc)}
+.bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.b{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;background:var(--sf);font-size:.88rem}
+.b b{display:block;font:600 1rem var(--serif)}
+.b.off{opacity:.4}
+input.in{width:100%;padding:11px;border-radius:9px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font:inherit;margin:6px 0}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1b1e27;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;font-size:.95rem;z-index:9;max-width:90vw;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.wrap.wide{max-width:1000px}
+.frame{display:block;width:100%;height:calc(100vh - 92px);min-height:480px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);margin-top:12px}
+.stack{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.stack .btn{padding:8px 14px;font-size:.92rem;text-align:center}
+.lnk{display:block;text-decoration:none;color:inherit}
+@media(prefers-reduced-motion:no-preference){.opt,.btn{transition:transform .08s}.opt:active:not([disabled]),.btn:active{transform:scale(.98)}}
+@media(max-width:430px){.plate small{font-size:.62rem}.plate b{font-size:1.3rem}.board{padding:8px;gap:5px}}
+@media(max-width:380px){h1{font-size:1.75rem}}
+</style>
+</head>
+<body>
+<div class="wrap" id="root"></div>
+<script src="firebase-config.js" onerror="void 0"></script>
+<script src="traditions.js" onerror="void 0"></script>
+<script>
+(function () {
+"use strict";
+
+/* ---------------- config ---------------- */
+const QUIZ_URL = "quiz.html";                     // your Quiz of Concord page (used as-is, never edited)
+const HKEY = "christian-hub-v1", QKEY = "concordia-quiz-v1";
+const TZ = "America/New_York";                    // daily sets change at midnight here
+const FB_VERSION = "10.12.2", BOARD_N = 25;
+const FIREBASE_CONFIG = window.QOC_FIREBASE || {apiKey: "", authDomain: "", projectId: "", appId: ""};
+const RANKS = [["Catechumen", 0], ["Confirmand", 150], ["Elder", 500], ["Pastor", 1200], ["Doctor of the Church", 3000], ["Church Father", 8000]];
+
+/* =====================================================================
+   CONTENT
+   ===================================================================== */
+const GAMES = [
+  {id: "concord", short: "Concord", name: "Concord Daily", blurb: "Ten questions from the Book of Concord, the same for everyone.", n: 10},
+  {id: "who",   short: "Who",   name: "Who Am I?",        blurb: "Three clues, five guesses at most. Fewer clues, more points.", n: 5},
+  {id: "first", short: "First", name: "Which Came First?", blurb: "Ten pairs of events from church history. Pick the earlier one.", n: 10},
+  {id: "pin",   short: "Pin",   name: "Pin the Place",    blurb: "Drop a pin where it happened, from Bethlehem to Wittenberg.", n: 5},
+  {id: "verse", short: "Verse", name: "Name That Verse",  blurb: "Read the verse, name the book of the Bible it comes from.", n: 5},
+  {id: "order", short: "Order", name: "Put in Order",     blurb: "Tap five events in the order they happened.", n: 5}
+];
+
+/* ---- Which Came First: [event, year, approximate?] ---- */
+const EVENTS = [
+["Paul's conversion on the Damascus road",34,1],["The Council of Jerusalem (Acts 15)",49,1],["The Jerusalem temple is destroyed",70,0],
+["Polycarp is martyred",155,1],["Diocletian's persecution begins",303,0],["The Edict of Milan",313,0],["The Council of Nicaea",325,0],
+["Athanasius dies",373,0],["The Council of Constantinople",381,0],["Augustine's conversion in Milan",386,0],["The Council of Ephesus",431,0],
+["The Council of Chalcedon",451,0],["Benedict founds Monte Cassino",529,1],["Columba lands on Iona",563,0],["Gregory the Great becomes pope",590,0],
+["Augustine of Canterbury lands in England",597,0],["The Synod of Whitby",664,0],["Charlemagne is crowned emperor",800,0],
+["The Great Schism between East and West",1054,0],["Urban II calls the First Crusade",1095,0],["The Fourth Lateran Council",1215,0],
+["Thomas Aquinas dies",1274,0],["Jan Hus is burned at Constance",1415,0],["Constantinople falls to the Ottomans",1453,0],
+["The Gutenberg Bible is printed",1455,1],["Savonarola is executed",1498,0],["Luther posts the 95 Theses",1517,0],["The Diet of Worms",1521,0],
+["Luther's German New Testament appears",1522,0],["The Marburg Colloquy",1529,0],["The Augsburg Confession is presented",1530,0],
+["Zwingli dies at Kappel",1531,0],["Henry VIII's Act of Supremacy",1534,0],["Calvin's Institutes first published",1536,0],
+["The Society of Jesus is approved",1540,0],["The Council of Trent opens",1545,0],["Luther dies",1546,0],["The Peace of Augsburg",1555,0],
+["The Heidelberg Catechism is published",1563,0],["The Formula of Concord is completed",1577,0],["The Book of Concord is published",1580,0],
+["The Edict of Nantes",1598,0],["The King James Bible is published",1611,0],["The Synod of Dort opens",1618,0],
+["The Westminster Assembly convenes",1643,0],["The Peace of Westphalia",1648,0],["Pilgrim's Progress is first published",1678,0],
+["Wesley's Aldersgate experience",1738,0],["William Carey sails for India",1793,0],["The Missouri Synod is founded",1847,0],
+["The First Vatican Council opens",1869,0],["The Edinburgh World Missionary Conference",1910,0],["The Barmen Declaration",1934,0],
+["Bonhoeffer is executed",1945,0],["The World Council of Churches is founded",1948,0],["The Second Vatican Council opens",1962,0],
+["The Joint Declaration on Justification is signed",1999,0]
+];
+
+/* ---- Who Am I ---- */
+const FIGS = [
+{n:"Moses",era:"ot",c:["I was drawn out of the Nile as a baby.","I spoke with God at a bush that burned but was not consumed.","I led Israel out of Egypt and received the Law at Sinai."]},
+{n:"David",era:"ot",c:["I was the youngest son of Jesse of Bethlehem.","I defeated a Philistine giant with a sling and a stone.","I became Israel's second king and wrote many of the psalms."]},
+{n:"Elijah",era:"ot",c:["I confronted King Ahab and Queen Jezebel.","I called down fire on Mount Carmel before the prophets of Baal.","I was taken up to heaven in a whirlwind."]},
+{n:"Mary, mother of Jesus",era:"nt",c:["I lived in Nazareth and was engaged to a carpenter.","The angel Gabriel told me I would bear a son.","I sang the Magnificat."]},
+{n:"John the Baptist",era:"nt",c:["I lived in the wilderness on locusts and wild honey.","I baptized in the Jordan River.","I was beheaded by Herod Antipas."]},
+{n:"Peter",era:"nt",c:["I was a fisherman called beside the Sea of Galilee.","I denied knowing Jesus three times.","I preached at Pentecost and am named as the rock in Matthew 16."]},
+{n:"Stephen",era:"nt",c:["I was one of seven chosen to serve the widows in Jerusalem.","I was full of faith and the Holy Spirit and spoke boldly before the council.","I was the first Christian martyr."]},
+{n:"Paul",era:"nt",c:["I held the coats of those who stoned Stephen.","A light on the Damascus road changed my life.","I wrote many of the letters in the New Testament."]},
+{n:"Barnabas",era:"nt",c:["My name means \"son of encouragement.\"","I was a Levite from Cyprus who sold a field and gave the money to the apostles.","I vouched for Saul in Jerusalem and traveled with him on the first missionary journey."]},
+{n:"Lydia",era:"nt",c:["I was a dealer in purple cloth.","I came from the city of Thyatira.","I was the first recorded convert in Europe, at Philippi."]},
+{n:"Polycarp",era:"early",c:["Tradition says I learned from the apostle John.","I was bishop of Smyrna.","I was martyred by burning in my eighties."]},
+{n:"Irenaeus",era:"early",c:["I was a student of Polycarp.","I served as bishop of Lyons.","I wrote Against Heresies."]},
+{n:"Athanasius",era:"early",c:["I attended the Council of Nicaea as a young deacon.","I was exiled several times for my stand.","As bishop of Alexandria I defended the full deity of Christ against Arius."]},
+{n:"John Chrysostom",era:"early",c:["My nickname means \"golden-mouthed.\"","I became archbishop of Constantinople.","I was exiled after criticizing the court's excess."]},
+{n:"Augustine",era:"early",c:["My mother Monica prayed for me for years.","I heard a voice in a Milan garden say \"take up and read.\"","I was bishop of Hippo and wrote Confessions and The City of God."]},
+{n:"Patrick",era:"early",c:["I was kidnapped as a teenager and taken to Ireland as a slave.","I escaped, then felt called to go back.","I became the missionary bishop of Ireland."]},
+{n:"Benedict of Nursia",era:"med",c:["I began my religious life as a hermit in a cave.","I founded the monastery at Monte Cassino.","I wrote a Rule for monks that shaped Western monasticism."]},
+{n:"Anselm",era:"med",c:["I became archbishop of Canterbury.","My motto is \"faith seeking understanding.\"","I wrote the Proslogion and Cur Deus Homo."]},
+{n:"Francis of Assisi",era:"med",c:["I gave up my father's wealth in a public scene.","Tradition says I preached to the birds.","I founded the Franciscans."]},
+{n:"Thomas Aquinas",era:"med",c:["My classmates nicknamed me the \"Dumb Ox.\"","I was a Dominican friar and professor in Paris.","I wrote the Summa Theologiae."]},
+{n:"Jan Hus",era:"med",c:["I preached in Prague's Bethlehem Chapel.","I was influenced by the writings of John Wycliffe.","I was burned at the stake at Constance in 1415."]},
+{n:"Martin Luther",era:"ref",c:["A thunderstorm sent me from law school into a monastery.","I translated the Bible into German while hidden at the Wartburg.","I am said to have posted 95 Theses in Wittenberg."]},
+{n:"Philip Melanchthon",era:"ref",c:["I became Wittenberg's professor of Greek at age 21.","I was Luther's closest colleague and friend.","I wrote the Augsburg Confession and its Apology."]},
+{n:"Katharina von Bora",era:"ref",c:["I left my convent hidden in a herring wagon.","I married a reformer in 1525.","I ran the Black Cloister in Wittenberg as Luther's wife."]},
+{n:"Ulrich Zwingli",era:"ref",c:["I was the people's priest at Zurich's Grossmünster.","I disagreed with Luther about the Lord's Supper at Marburg.","I died as a chaplain in battle at Kappel in 1531."]},
+{n:"William Tyndale",era:"ref",c:["I wanted a ploughboy to know the Scriptures better than a priest.","I translated the New Testament into English from the Greek.","I was strangled and burned near Brussels in 1536."]},
+{n:"John Calvin",era:"ref",c:["I was born in Noyon, France.","Guillaume Farel urged me to stay and work in Geneva.","I wrote the Institutes of the Christian Religion."]},
+{n:"Martin Chemnitz",era:"ref",c:["I am sometimes called the \"Second Martin.\"","I wrote the Examination of the Council of Trent.","I was a principal author of the Formula of Concord."]},
+{n:"Johann Sebastian Bach",era:"ref",c:["I was a Lutheran organist and cantor.","I served at the St. Thomas Church in Leipzig.","I composed the St. Matthew Passion and signed my scores \"S.D.G.\""]},
+{n:"Jonathan Edwards",era:"mod",c:["I was a Congregationalist pastor in Northampton, Massachusetts.","I was a leading voice of the First Great Awakening.","I preached \"Sinners in the Hands of an Angry God\" in 1741."]},
+{n:"John Wesley",era:"mod",c:["I led the Holy Club at Oxford.","I said my heart was \"strangely warmed\" on Aldersgate Street.","I co-founded the Methodist movement."]},
+{n:"C. F. W. Walther",era:"mod",c:["I emigrated from Saxony to Missouri in 1839.","I was the first president of the Missouri Synod.","I wrote The Proper Distinction Between Law and Gospel."]},
+{n:"Charles Spurgeon",era:"mod",c:["I began preaching as a teenager in England.","I was called the \"Prince of Preachers.\"","I served the Metropolitan Tabernacle in London."]},
+{n:"Dietrich Bonhoeffer",era:"mod",c:["I was a German Lutheran pastor and theologian.","I ran an underground seminary at Finkenwalde.","I wrote The Cost of Discipleship and was executed in 1945."]}
+];
+
+/* ---- Pin the Place: [name, description, lat, lon, region] ---- */
+const REGIONS = {
+  holy: {b: [[30.9, 34.1], [33.2, 36.1]], scale: 60},
+  med:  {b: [[27, -3], [47, 46]], scale: 500},
+  eur:  {b: [[42, -9], [58, 19]], scale: 350}
+};
+const PLACES = [
+["Bethlehem","Where Jesus was born",31.7054,35.2024,"holy"],["Jerusalem","Where Jesus was crucified and rose",31.7683,35.2137,"holy"],
+["Nazareth","Where Jesus grew up",32.7019,35.2972,"holy"],["Capernaum","Jesus' base on the Sea of Galilee",32.8803,35.575,"holy"],
+["Jericho","Where Jesus healed blind Bartimaeus",31.8667,35.45,"holy"],["Caesarea Maritima","Where Peter baptized Cornelius",32.5,34.8917,"holy"],
+["Mount Nebo","Where Moses looked over the Promised Land",31.7686,35.7253,"holy"],
+["Mount Sinai (traditional site)","Where Moses received the Law",28.5392,33.975,"med"],["Damascus","Where Paul's life was turned around",33.5138,36.2765,"med"],
+["Antioch on the Orontes","Where believers were first called Christians",36.2021,36.1603,"med"],["Ephesus","Paul taught here for two years",37.9411,27.3417,"med"],
+["Corinth","Paul wrote two letters to the church here",37.9059,22.8803,"med"],["Philippi","Where Lydia was baptized",41.0131,24.2864,"med"],
+["Thessalonica","Paul wrote two letters to its church",40.6401,22.9444,"med"],["Athens","Paul preached on the Areopagus",37.9838,23.7275,"med"],
+["Rome","Where Paul was imprisoned and martyred",41.9028,12.4964,"med"],["Nicaea","Site of the first ecumenical council (325)",40.429,29.721,"med"],
+["Constantinople","The eastern capital, site of the council of 381",41.0082,28.9784,"med"],["Hippo Regius","Augustine's city as bishop",36.8975,7.7653,"med"],
+["Alexandria","Home of Athanasius and Origen",31.2001,29.9187,"med"],["Carthage","Home of Tertullian and Cyprian",36.8528,10.3233,"med"],
+["Patmos","Where John received Revelation",37.3086,26.546,"med"],["Smyrna","Polycarp's city, one of the seven churches",38.4237,27.1428,"med"],
+["Monte Cassino","Where Benedict founded his monastery",41.49,13.813,"med"],["Mount Athos","Center of Orthodox monasticism",40.1575,24.3269,"med"],
+["Wittenberg","Where Luther posted the 95 Theses",51.8667,12.65,"eur"],["Worms","Where Luther stood before the Emperor (1521)",49.6341,8.3507,"eur"],
+["Wartburg Castle (Eisenach)","Where Luther translated the New Testament",50.9667,10.3064,"eur"],["Augsburg","Where the Augsburg Confession was presented",48.3705,10.8978,"eur"],
+["Geneva","Calvin's city",46.2044,6.1432,"eur"],["Zurich","Zwingli's city",47.3769,8.5417,"eur"],["Canterbury","Seat of the English church since 597",51.2802,1.0789,"eur"],
+["Lindisfarne","Holy Island, a center of Celtic Christianity",55.6693,-1.8,"eur"],["Iona","Where Columba founded his monastery",56.332,-6.392,"eur"],
+["Assisi","Home of Francis",43.0707,12.6196,"eur"],["Cluny","Abbey that led a great monastic reform",46.4343,4.6589,"eur"],
+["Prague","Where Jan Hus preached",50.0755,14.4378,"eur"],["Constance","Where the council burned Hus",47.6633,9.1753,"eur"],
+["Trent","Where the Counter-Reformation council met",46.0679,11.1211,"eur"],["Leipzig","Where Bach served as cantor",51.3397,12.3731,"eur"],
+["Marburg","Site of the 1529 Colloquy of Luther and Zwingli",50.8021,8.7667,"eur"],["Strasbourg","Martin Bucer's city, where Calvin ministered",48.5734,7.7521,"eur"],
+["Aachen","Charlemagne's capital",50.7753,6.0839,"eur"],["Clermont","Where Urban II called the First Crusade",45.7772,3.087,"eur"],
+["Edinburgh","John Knox's city",55.9533,-3.1883,"eur"]
+];
+
+/* ---- Name That Verse (KJV): [ref, book, testament, text] ---- */
+const VERSES = [
+["Genesis 1:1","Genesis","ot","In the beginning God created the heaven and the earth."],
+["Exodus 20:3","Exodus","ot","Thou shalt have no other gods before me."],
+["Deuteronomy 6:4","Deuteronomy","ot","Hear, O Israel: The LORD our God is one LORD:"],
+["Joshua 1:9","Joshua","ot","Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."],
+["Psalm 23:1","Psalms","ot","The LORD is my shepherd; I shall not want."],
+["Psalm 51:10","Psalms","ot","Create in me a clean heart, O God; and renew a right spirit within me."],
+["Psalm 119:105","Psalms","ot","Thy word is a lamp unto my feet, and a light unto my path."],
+["Psalm 121:1","Psalms","ot","I will lift up mine eyes unto the hills, from whence cometh my help."],
+["Proverbs 3:5","Proverbs","ot","Trust in the LORD with all thine heart; and lean not unto thine own understanding."],
+["Proverbs 22:6","Proverbs","ot","Train up a child in the way he should go: and when he is old, he will not depart from it."],
+["Ecclesiastes 3:1","Ecclesiastes","ot","To every thing there is a season, and a time to every purpose under the heaven:"],
+["Isaiah 9:6","Isaiah","ot","For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace."],
+["Isaiah 40:31","Isaiah","ot","But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."],
+["Isaiah 53:5","Isaiah","ot","But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed."],
+["Jeremiah 29:11","Jeremiah","ot","For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end."],
+["Micah 6:8","Micah","ot","He hath shewed thee, O man, what is good; and what doth the LORD require of thee, but to do justly, and to love mercy, and to walk humbly with thy God?"],
+["Habakkuk 2:4","Habakkuk","ot","Behold, his soul which is lifted up is not upright in him: but the just shall live by his faith."],
+["Matthew 5:9","Matthew","nt","Blessed are the peacemakers: for they shall be called the children of God."],
+["Matthew 6:33","Matthew","nt","But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."],
+["Matthew 11:28","Matthew","nt","Come unto me, all ye that labour and are heavy laden, and I will give you rest."],
+["Matthew 28:19","Matthew","nt","Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost:"],
+["Mark 10:45","Mark","nt","For even the Son of man came not to be ministered unto, but to minister, and to give his life a ransom for many."],
+["Luke 2:11","Luke","nt","For unto you is born this day in the city of David a Saviour, which is Christ the Lord."],
+["John 1:1","John","nt","In the beginning was the Word, and the Word was with God, and the Word was God."],
+["John 3:16","John","nt","For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."],
+["John 8:32","John","nt","And ye shall know the truth, and the truth shall make you free."],
+["John 11:25","John","nt","Jesus said unto her, I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live:"],
+["John 14:6","John","nt","Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me."],
+["Acts 1:8","Acts","nt","But ye shall receive power, after that the Holy Ghost is come upon you: and ye shall be witnesses unto me both in Jerusalem, and in all Judaea, and in Samaria, and unto the uttermost part of the earth."],
+["Acts 4:12","Acts","nt","Neither is there salvation in any other: for there is none other name under heaven given among men, whereby we must be saved."],
+["Romans 3:28","Romans","nt","Therefore we conclude that a man is justified by faith without the deeds of the law."],
+["Romans 6:23","Romans","nt","For the wages of sin is death; but the gift of God is eternal life through Jesus Christ our Lord."],
+["Romans 8:28","Romans","nt","And we know that all things work together for good to them that love God, to them who are the called according to his purpose."],
+["Romans 10:9","Romans","nt","That if thou shalt confess with thy mouth the Lord Jesus, and shalt believe in thine heart that God hath raised him from the dead, thou shalt be saved."],
+["1 Corinthians 13:13","1 Corinthians","nt","And now abideth faith, hope, charity, these three; but the greatest of these is charity."],
+["2 Corinthians 5:17","2 Corinthians","nt","Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new."],
+["Galatians 3:28","Galatians","nt","There is neither Jew nor Greek, there is neither bond nor free, there is neither male nor female: for ye are all one in Christ Jesus."],
+["Ephesians 2:8","Ephesians","nt","For by grace are ye saved through faith; and that not of yourselves: it is the gift of God:"],
+["Philippians 4:13","Philippians","nt","I can do all things through Christ which strengtheneth me."],
+["2 Timothy 3:16","2 Timothy","nt","All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness:"],
+["Hebrews 11:1","Hebrews","nt","Now faith is the substance of things hoped for, the evidence of things not seen."],
+["James 2:17","James","nt","Even so faith, if it hath not works, is dead, being alone."],
+["1 Peter 5:7","1 Peter","nt","Casting all your care upon him; for he careth for you."],
+["1 John 1:9","1 John","nt","If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness."],
+["1 John 4:8","1 John","nt","He that loveth not knoweth not God; for God is love."],
+["Revelation 3:20","Revelation","nt","Behold, I stand at the door, and knock: if any man hear my voice, and open the door, I will come in to him, and will sup with him, and he with me."],
+["Revelation 21:4","Revelation","nt","And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away."]
+];
+const BOOKS = {
+  ot: ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","Job","Psalms","Proverbs","Ecclesiastes","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Jonah","Micah","Habakkuk","Malachi"],
+  nt: ["Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","1 Timothy","2 Timothy","Titus","Hebrews","James","1 Peter","2 Peter","1 John","Jude","Revelation"]
+};
+
+/* ---- Put in Order: sets of five, already in correct order: [label, year text] ---- */
+const SETS = [
+{t:"The Reformation",i:[["Jan Hus is burned","1415"],["Gutenberg prints the Bible","c. 1455"],["Luther posts the 95 Theses","1517"],["The Augsburg Confession","1530"],["The Book of Concord","1580"]]},
+{t:"The early councils",i:[["Nicaea","325"],["Constantinople I","381"],["Ephesus","431"],["Chalcedon","451"],["Constantinople II","553"]]},
+{t:"Luther's life",i:[["Born in Eisleben","1483"],["Enters the Augustinian monastery","1505"],["Posts the 95 Theses","1517"],["Stands at the Diet of Worms","1521"],["Dies in Eisleben","1546"]]},
+{t:"The book of Acts",i:[["The Spirit comes at Pentecost","Acts 2"],["Stephen is stoned","Acts 7"],["Saul meets Jesus on the road to Damascus","Acts 9"],["Peter visits Cornelius","Acts 10"],["The Council of Jerusalem","Acts 15"]]},
+{t:"The life of Jesus",i:[["Jesus is baptized","Matt 3"],["The feeding of the five thousand","Matt 14"],["The Transfiguration","Matt 17"],["The triumphal entry","Matt 21"],["The resurrection","Matt 28"]]},
+{t:"The Old Testament story",i:[["Creation","Gen 1"],["God calls Abraham","Gen 12"],["The Exodus from Egypt","Exod 12"],["David becomes king","1 Sam 16"],["The exile in Babylon","2 Kings 25"]]},
+{t:"The Middle Ages",i:[["Charlemagne is crowned","800"],["The Great Schism","1054"],["The First Crusade is called","1095"],["The Fourth Lateran Council","1215"],["Aquinas dies","1274"]]},
+{t:"After the Reformation",i:[["The Peace of Augsburg","1555"],["The Heidelberg Catechism","1563"],["The Edict of Nantes","1598"],["The King James Bible","1611"],["The Peace of Westphalia","1648"]]},
+{t:"The modern church",i:[["William Carey sails for India","1793"],["The Missouri Synod is founded","1847"],["Edinburgh Missionary Conference","1910"],["The Barmen Declaration","1934"],["Vatican II opens","1962"]]},
+{t:"The kings of Israel and Judah",i:[["Saul","c. 1050 BC"],["David","c. 1010 BC"],["Solomon","c. 970 BC"],["The kingdom divides","c. 930 BC"],["Hezekiah's reforms","c. 715 BC"]]},
+{t:"The Lutheran Confessions",i:[["The Small and Large Catechisms","1529"],["The Augsburg Confession","1530"],["The Apology","1531"],["The Smalcald Articles","1537"],["The Formula of Concord","1577"]]}
+];
+
+/* ---- study quizzes: six traditions from traditions.js, plus Quiz of Concord ---- */
+const TR = (window.TRADITIONS || []).map(t => ({id: t.id, name: t.name, blurb: t.blurb, bank: t.q.map(a => {
+  const ch = a[2].slice(), p = hash(a[0]) % 5; ch.splice(p, 0, a[1]);
+  return {id: t.id + hash(a[0]), q: a[0], choices: ch, answer: p, ref: a[3] || "", note: a[4] || ""};
+})}));
+const STUDY = [{id: "lutheran", name: "Lutheran: Quiz of Concord", blurb: "The whole Book of Concord, from the creeds to the Formula.", lutheran: true}, ...TR];
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $root = document.getElementById("root");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const seeded = k => mulberry(hash(k));
+function shuffle(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pickN = (arr, n, r) => shuffle(arr, r).slice(0, n);
+const fmt = n => Number(n).toLocaleString("en-US");
+const dayKey = () => new Intl.DateTimeFormat("en-CA", {timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
+function secsLeft() {
+  const p = new Intl.DateTimeFormat("en-GB", {timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false}).formatToParts(new Date());
+  const g = t => +p.find(x => x.type === t).value;
+  return 86400 - ((g("hour") % 24) * 3600 + g("minute") * 60 + g("second"));
+}
+const ldStr = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const rankOf = xp => { let i = 0; RANKS.forEach((r, j) => { if (xp >= r[1]) i = j; }); return i; };
+
+/* ---- the church year sets the accent color ---- */
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo - 1, da);
+}
+const addD = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+function churchYear(key) {
+  const [y, m, dd] = key.split("-").map(Number), d = new Date(y, m - 1, dd);
+  const E = easter(y), ash = addD(E, -46), pent = addD(E, 49), eve = new Date(y, 11, 24);
+  const advent = addD(eve, -eve.getDay() - 21);
+  const T = (name, color, l, dk) => ({name, color, l, dk});
+  const BLUE = ["#2b4a9b", "#8aa6f0"], WHITE = ["#8a6410", "#e6c25a"], VIOLET = ["#5b3a8c", "#b79cf0"], RED = ["#b3261e", "#ff8a80"], GREEN = ["#2d6a3e", "#7fcf98"];
+  if (d >= advent && d < new Date(y, 11, 25)) return T("Advent", "blue", ...BLUE);
+  if (d >= new Date(y, 11, 25) || d <= new Date(y, 0, 5)) return T("Christmas", "white", ...WHITE);
+  if (+d === +new Date(y, 0, 6)) return T("Epiphany", "white", ...WHITE);
+  if (d < ash) return T("Epiphany season", "green", ...GREEN);
+  if (d < E) return T("Lent", "violet", ...VIOLET);
+  if (d < pent) return T("Easter", "white", ...WHITE);
+  if (+d === +pent) return T("Pentecost", "red", ...RED);
+  return T("Season after Pentecost", "green", ...GREEN);
+}
+
+/* ---------------- persistent state ---------------- */
+let H = {v: 1, xp: 0, name: "", days: [], games: {}, badges: {}, study: {}, runs: {}};
+try { const v = localStorage.getItem(HKEY); if (v) H = Object.assign(H, JSON.parse(v)); } catch (e) {}
+const save = () => { try { localStorage.setItem(HKEY, JSON.stringify(H)); } catch (e) {} };
+function quizState() { try { return JSON.parse(localStorage.getItem(QKEY) || "{}") || {}; } catch (e) { return {}; } }
+const totalXP = () => Math.floor(H.xp);
+const myName = () => H.name || "";
+function streakNow() {
+  const s = new Set([...(H.days || []), ...(quizState().days || [])]); let n = 0; const d = new Date();
+  if (!s.has(ldStr(d))) d.setDate(d.getDate() - 1);
+  while (s.has(ldStr(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const cleanName = s => { s = String(s || "").replace(/\s+/g, " ").trim(); return /^[\p{L}\p{N} _.'\-]{2,20}$/u.test(s) ? s : null; };
+
+/* ---------------- backend (Firebase from CDN; optional) ---------------- */
+const RealBackend = {
+  on: false, uid: null,
+  async init() {
+    if (!FIREBASE_CONFIG.projectId) return;
+    try {
+      const base = "https://www.gstatic.com/firebasejs/" + FB_VERSION + "/";
+      const [A, Au, F] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+      const app = A.initializeApp(FIREBASE_CONFIG), auth = Au.getAuth(app);
+      const cred = await Au.signInAnonymously(auth);
+      this.uid = cred.user.uid; this.db = F.getFirestore(app); this.F = F; this.on = true;
+    } catch (e) { console.warn("Standings unavailable:", e); this.on = false; }
+  },
+  async putScore(day, game, r) { const {doc, setDoc} = this.F; await setDoc(doc(this.db, "hub", day, game, this.uid), r); },
+  async putTotal(day, r) { const {doc, setDoc} = this.F; await setDoc(doc(this.db, "hub", day, "total", this.uid), r); },
+  async putPlayer(p) { const {doc, setDoc} = this.F; await setDoc(doc(this.db, "players", this.uid), p); },
+  async top(day, game) {
+    const {collection, query, orderBy, limit, getDocs} = this.F;
+    const s = await getDocs(query(collection(this.db, "hub", day, game), orderBy("score", "desc"), limit(BOARD_N)));
+    return s.docs.map(d => Object.assign({id: d.id}, d.data()));
+  },
+  async topPlayers(field) {
+    const {collection, query, orderBy, limit, getDocs} = this.F;
+    const s = await getDocs(query(collection(this.db, "players"), orderBy(field, "desc"), limit(BOARD_N)));
+    return s.docs.map(d => Object.assign({id: d.id}, d.data()));
+  },
+  async place(day, game, score) {
+    const {collection, query, where, getCountFromServer} = this.F, base = collection(this.db, "hub", day, game);
+    const [a, b] = await Promise.all([getCountFromServer(query(base, where("score", ">", score))), getCountFromServer(base)]);
+    return {rank: a.data().count + 1, total: b.data().count};
+  }
+};
+const Backend = window.__HUB_FAKE || RealBackend;
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+let DAY = dayKey(), CY = churchYear(DAY);
+let view = "home", boardKind = "total", R = null, resultFor = null;
+const PL = {};     // place cache
+function applyTheme() {
+  CY = churchYear(DAY);
+  document.documentElement.style.setProperty("--acc-l", CY.l);
+  document.documentElement.style.setProperty("--acc-d", CY.dk);
+}
+const todayGames = () => H.games[DAY] || (H.games[DAY] = {});
+const gameById = id => GAMES.find(g => g.id === id);
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+
+/* ---------- XP, badges ---------- */
+function addXP(n) {
+  const before = rankOf(totalXP()); H.xp += n;
+  const after = rankOf(totalXP());
+  if (after > before) toast("New rank: " + RANKS[after][0]);
+}
+function hubStats() {
+  const all = Object.values(H.games).flatMap(d => Object.entries(d));
+  const qs = Object.values(quizState().q || {});
+  return {
+    played: all.length,
+    fullDays: Object.values(H.games).filter(d => GAMES.every(g => d[g.id])).length,
+    perfect: all.some(([, r]) => r.score >= 500),
+    pin450: all.some(([g, r]) => g === "pin" && r.score >= 450),
+    verse500: all.some(([g, r]) => g === "verse" && r.score >= 500),
+    streak: streakNow(), quizSeen: qs.reduce((a, s) => a + (s.seen || 0), 0),
+    allTraditions: STUDY.every(s => (H.runs[s.id] || {}).n > 0),
+    fluent: TR.some(t => t.bank.length && t.bank.every(b => ((H.study[t.id] || {})[b.id] || {}).box >= 3))
+  };
+}
+const BADGES = [
+  {id: "h1", n: "First Hymn", d: "Finish any daily game", t: s => s.played >= 1},
+  {id: "h5", n: "Full Board", d: "Finish every daily game in one day", t: s => s.fullDays >= 1},
+  {id: "hp", n: "Perfect Round", d: "Score 500 in any game", t: s => s.perfect},
+  {id: "hc", n: "Pilgrim's Eye", d: "Score 450 or more in Pin the Place", t: s => s.pin450},
+  {id: "hv", n: "Scripture Scholar", d: "Score 500 in Name That Verse", t: s => s.verse500},
+  {id: "s7", n: "Seven Days", d: "Keep a 7-day streak", t: s => s.streak >= 7},
+  {id: "s30", n: "Thirty Days", d: "Keep a 30-day streak", t: s => s.streak >= 30},
+  {id: "ht", n: "Ecumenist", d: "Finish a Quick 10 in every tradition", t: s => s.allTraditions},
+  {id: "hfl", n: "Fluent", d: "Master every question in one tradition", t: s => s.fluent},
+  {id: "hq", n: "Concordian", d: "Answer 100 questions in Quiz of Concord", t: s => s.quizSeen >= 100}
+];
+function checkBadges() {
+  const s = hubStats(); let k = 0;
+  BADGES.forEach(b => { if (!H.badges[b.id] && b.t(s)) { H.badges[b.id] = Date.now(); setTimeout(() => toast("Badge earned: " + b.n), 700 * k++); } });
+  save();
+}
+
+/* ---------- posting ---------- */
+async function syncPlayer() {
+  if (!Backend.on || !myName()) return;
+  try { await Backend.putPlayer({name: myName(), xp: totalXP(), streak: streakNow()}); } catch (e) { console.warn(e); }
+}
+async function postDay(day) {
+  if (!Backend.on || !myName()) return;
+  const gs = H.games[day] || {}; let ok = true;
+  for (const g of GAMES) {
+    const r = gs[g.id];
+    if (r && !r.posted) { try { await Backend.putScore(day, g.id, {name: myName(), score: r.score}); r.posted = true; } catch (e) { ok = false; console.warn(e); } }
+  }
+  const done = GAMES.filter(g => gs[g.id]);
+  if (done.length) { try { await Backend.putTotal(day, {name: myName(), score: done.reduce((a, g) => a + gs[g.id].score, 0), games: done.length}); } catch (e) { ok = false; console.warn(e); } }
+  save(); syncPlayer();
+  Object.keys(PL).forEach(k => delete PL[k]);
+  if (!ok) toast("Some scores didn't post. Open the page again to retry.");
+}
+
+/* =====================================================================
+   GAME BUILDERS (seeded by date, so everyone gets the same set)
+   ===================================================================== */
+function buildWho(day) {
+  const r = seeded(day + "|who");
+  return pickN(FIGS, 5, r).map(f => {
+    const same = FIGS.filter(x => x.era === f.era && x.n !== f.n), other = FIGS.filter(x => x.era !== f.era);
+    const ds = pickN(same, 4, r); while (ds.length < 4) ds.push(pickN(other.filter(o => !ds.includes(o)), 1, r)[0]);
+    return {f, opts: shuffle([f.n, ...ds.map(d => d.n)], r), stage: 0, wrong: [], done: false, pts: 0};
+  });
+}
+function buildFirst(day) {
+  const r = seeded(day + "|first"), pool = shuffle(EVENTS, r), out = [], used = new Set();
+  for (let i = 0; i < pool.length && out.length < 10; i++) {
+    for (let j = i + 1; j < pool.length; j++) {
+      const a = pool[i], b = pool[j];
+      if (used.has(a[0]) || used.has(b[0])) continue;
+      const gap = Math.abs(a[1] - b[1]), need = (a[2] || b[2]) ? 40 : 12;
+      if (gap >= need) { used.add(a[0]); used.add(b[0]); out.push({a, b, picked: null}); break; }
+    }
+  }
+  return out;
+}
+function buildPin(day) { return pickN(PLACES, 5, seeded(day + "|pin")).map(p => ({p, confirmed: false, pts: 0, km: 0})); }
+function buildVerse(day) {
+  const r = seeded(day + "|verse");
+  return pickN(VERSES, 5, r).map(v => {
+    const pool = [...new Set(VERSES.filter(x => x[2] === v[2] && x[1] !== v[1]).map(x => x[1]))];
+    let opts = pickN(pool, 4, r);
+    if (opts.length < 4) opts = opts.concat(pickN(BOOKS[v[2]].filter(b => b !== v[1] && !opts.includes(b)), 4 - opts.length, r));
+    return {v, opts: shuffle([v[1], ...opts], r), picked: null};
+  });
+}
+function buildOrder(day) {
+  const r = seeded(day + "|order");
+  return pickN(SETS, 5, r).map(s => {
+    let idx = [0, 1, 2, 3, 4], tries = 0;
+    do { idx = shuffle(idx, r); tries++; } while (idx.every((v, i) => v === i) && tries < 10);
+    return {s, idx, seq: [], done: false, pts: 0};
+  });
+}
+function startConcord() {
+  const toBank = b => ({id: "c" + (b.id != null ? b.id : hash(b.q)), q: b.q, choices: b.choices, answer: b.answer, ref: b.ref || "", note: b.note || ""});
+  if (!CONC) toast("Loading the Quiz of Concord questions…");
+  loadConcord().then(raw => {
+    const bank = raw.map(toBank);
+    const rounds = bank.map(b => ({b, k: hash(DAY + "|concord|" + b.id)})).sort((x, y) => x.k - y.k).slice(0, 10).map(x => ({b: x.b, picked: null}));
+    R = {game: "concord", rounds, i: 0, score: 0, grid: ""}; view = "game"; render();
+  }).catch(e => { console.warn(e); toast("Couldn't read quiz.html. Check that it is in the same folder."); });
+}
+const BUILD = {who: buildWho, first: buildFirst, pin: buildPin, verse: buildVerse, order: buildOrder};
+
+/* =====================================================================
+   VIEWS
+   ===================================================================== */
+function nextUnplayed() { const t = todayGames(); return GAMES.find(g => !t[g.id]); }
+function dayTotal() { const t = todayGames(); return GAMES.reduce((a, g) => a + (t[g.id] ? t[g.id].score : 0), 0); }
+
+function viewHome() {
+  const t = todayGames(), ri = rankOf(totalXP()), dt = new Date(...DAY.split("-").map((x, i) => i === 1 ? x - 1 : +x));
+  const plates = GAMES.map(g => `<button class="plate ${t[g.id] ? "" : "todo"}" data-a="open" data-g="${g.id}" aria-label="${esc(g.name)}${t[g.id] ? ", " + t[g.id].score + " points" : ", not played"}"><small>${g.short}</small><b>${t[g.id] ? t[g.id].score : "-"}</b></button>`).join("");
+  const rows = GAMES.map(g => {
+    const r = t[g.id], pl = PL[DAY + g.id];
+    return `<li class="gr"><div class="t"><h3>${esc(g.name)}</h3><p>${esc(g.blurb)}</p></div>
+      ${r ? `<div class="done">${r.score}<small>${pl ? "#" + pl.rank + " of " + pl.total : "played"}</small></div><button class="btn alt" data-a="open" data-g="${g.id}">Review</button>`
+          : `<button class="btn" data-a="open" data-g="${g.id}">Play</button>`}</li>`;
+  }).join("");
+  return `<div class="top"><div><h1>Christian Daily</h1>
+      <p class="day"><span class="sw"></span>${esc(CY.name)}, ${esc(CY.color)}. ${dt.toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric"})}</p></div>
+      <div class="chip"><b>${esc(RANKS[ri][0])}</b>${fmt(totalXP())} XP</div></div>
+    ${tabsHTML()}
+    <div class="board" role="group" aria-label="Today's hymn board">${plates}</div>
+    <div class="boardcap"><span>${fmt(dayTotal())} of ${fmt(GAMES.length * 500)} today</span><span id="cd">New games in ${cdText()}</span></div>
+    <ul class="list">${rows}</ul>
+    <h2>Study quizzes</h2>
+    <p class="note" style="margin-top:0">Ten questions at a time, weighted toward what you've missed. Each right answer earns 10 XP.</p>
+    <ul class="list">${STUDY.map(s => {
+      const st = H.study[s.id] || {}, m = Object.values(st).filter(x => x.box >= 3).length, tr = TR.find(t => t.id === s.id);
+      return `<li class="gr"><div class="t"><h3>${esc(s.name)}</h3><p>${esc(s.blurb)}</p><p>${tr ? m + " of " + tr.bank.length + " mastered" : m + " mastered so far"}</p></div>
+        <div class="stack"><button class="btn" data-a="study" data-t="${s.id}">Quick 10</button>${s.lutheran ? `<button class="btn alt" data-a="embed" data-h="">Full quiz</button>` : ""}</div></li>`;
+    }).join("")}</ul>`;
+}
+function tabsHTML() {
+  return `<nav class="tabs" aria-label="Sections">${[["home", "Play"], ["board", "Standings"], ["me", "Profile"]].map(x => `<button class="tab" data-a="nav" data-v="${x[0]}" ${((view === x[0]) || (x[0] === "home" && ["game", "result", "study", "studyresult", "embed"].includes(view))) ? 'aria-current="page"' : ""}>${x[1]}</button>`).join("")}</nav>`;
+}
+function cdText() { const s = secsLeft(), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ":" + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0"); }
+
+function gameShell(inner) {
+  const g = gameById(R.game), n = R.rounds.length;
+  return `<div class="top"><h1 style="font-size:1.6rem">${esc(g.name)}</h1><button class="btn alt" data-a="quit">Leave</button></div>
+    <div class="bar" style="margin-top:12px"><i style="width:${(R.i / n) * 100}%"></i></div>
+    <div class="meta"><span>Round ${R.i + 1} of ${n}</span><span>${fmt(R.score)} points</span></div>${inner}`;
+}
+function viewWho() {
+  const r = R.rounds[R.i], f = r.f, worth = [100, 60, 30][r.stage];
+  const opts = r.opts.map((o, k) => {
+    let c = "opt"; const w = r.wrong.includes(k);
+    if (r.done && o === f.n) c += " good"; else if (w) c += " bad";
+    return `<button class="${c}" data-a="who" data-k="${k}" ${r.done || w ? "disabled" : ""}>${esc(o)}</button>`;
+  }).join("");
+  const clues = f.c.slice(0, r.stage + 1).map(c => `<li>${esc(c)}</li>`).join("");
+  const fb = r.done ? `<div class="fb">${r.pts ? "Correct, " + r.pts + " points." : "It was " + esc(f.n) + "."}</div><button class="btn" data-a="next">${R.i === R.rounds.length - 1 ? "Finish" : "Next"}</button>` :
+    `<p class="note">A right answer is worth ${worth} points now.</p>${r.stage < 2 ? `<button class="btn alt" data-a="clue" style="margin-bottom:12px">Show another clue</button>` : ""}`;
+  return gameShell(`<ol class="clues">${clues}</ol>${opts}${fb}`);
+}
+function viewFirst() {
+  const r = R.rounds[R.i], rev = r.picked !== null, earlier = r.a[1] < r.b[1] ? 0 : 1;
+  const yr = e => (e[2] ? "c. " : "") + e[1];
+  const btn = (e, k) => { let c = "opt"; if (rev) { if (k === earlier) c += " good"; else if (k === r.picked) c += " bad"; }
+    return `<button class="${c}" data-a="first" data-k="${k}" ${rev ? "disabled" : ""}>${esc(e[0])}${rev ? `<small>${yr(e)}</small>` : ""}</button>`; };
+  return gameShell(`<p class="q">Which came first?</p><div class="pair">${btn(r.a, 0)}${btn(r.b, 1)}</div>
+    ${rev ? `<div class="fb">${r.picked === earlier ? "Correct, 50 points." : "Not this time."}</div><button class="btn" data-a="next">${R.i === R.rounds.length - 1 ? "Finish" : "Next"}</button>` : ""}`);
+}
+function viewVerse() {
+  const r = R.rounds[R.i], rev = r.picked !== null;
+  const opts = r.opts.map((o, k) => { let c = "opt"; if (rev) { if (o === r.v[1]) c += " good"; else if (k === r.picked) c += " bad"; }
+    return `<button class="${c}" data-a="verse" data-k="${k}" ${rev ? "disabled" : ""}>${esc(o)}</button>`; }).join("");
+  return gameShell(`<p class="verse">${esc(r.v[3])}</p><p class="note" style="margin-top:-6px">King James Version. Which book is this from?</p>${opts}
+    ${rev ? `<div class="fb">${r.opts[r.picked] === r.v[1] ? "Correct, 100 points. " : ""}${esc(r.v[0])}</div><button class="btn" data-a="next">${R.i === R.rounds.length - 1 ? "Finish" : "Next"}</button>` : ""}`);
+}
+function viewOrder() {
+  const r = R.rounds[R.i];
+  const items = r.idx.map(k => {
+    const pos = r.seq.indexOf(k); let c = "opt ord";
+    if (r.done) { c += pos === k ? " good" : " bad"; } else if (pos >= 0) c += " on";
+    return `<button class="${c}" data-a="ord" data-k="${k}" ${r.done ? "disabled" : ""}><span class="n">${pos >= 0 ? pos + 1 : ""}</span><span>${esc(r.s.i[k][0])}</span>${r.done ? `<span class="y">${esc(r.s.i[k][1])}</span>` : ""}</button>`;
+  }).join("");
+  const key = r.done ? `<div class="fb">${r.pts} of 100 points. The right order: ${r.s.i.map(x => esc(x[0])).join(", then ")}.</div>` : "";
+  return gameShell(`<p class="q">${esc(r.s.t)}: earliest to latest</p>${items}
+    ${r.done ? `${key}<button class="btn" data-a="next">${R.i === R.rounds.length - 1 ? "Finish" : "Next"}</button>` :
+      `<div style="display:flex;gap:10px"><button class="btn" data-a="ordcheck" ${r.seq.length < 5 ? "disabled" : ""}>Check order</button><button class="btn alt" data-a="ordclear">Clear</button></div>`}`);
+}
+function viewConcord() {
+  const r = R.rounds[R.i], b = r.b, rev = r.picked !== null;
+  const opts = b.choices.map((c, k) => { let cl = "opt"; if (rev) { if (k === b.answer) cl += " good"; else if (k === r.picked) cl += " bad"; }
+    return `<button class="${cl}" data-a="conc" data-k="${k}" ${rev ? "disabled" : ""}>${esc(c)}</button>`; }).join("");
+  return gameShell(`<p class="q">${esc(b.q)}</p>${opts}
+    ${rev ? `<div class="fb">${r.picked === b.answer ? "Correct, 50 points. " : "The answer is " + "ABCDE"[b.answer] + ". "}${esc(b.ref)}${b.note ? "<br><small>" + esc(b.note) + "</small>" : ""}</div><button class="btn" data-a="next">${R.i === R.rounds.length - 1 ? "Finish" : "Next"}</button>` : ""}`);
+}
+function viewPin() {
+  const r = R.rounds[R.i];
+  return gameShell(`<p class="q">Find ${esc(r.p[0])}</p><p class="note" style="margin-top:-8px">${esc(r.p[1])}. Tap the map to place your pin.</p>
+    <div class="map" id="map" aria-label="Map. Tap to place a pin."></div>
+    <div id="pinfb"></div><div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="pinok" data-a="pinok" disabled>Place pin</button></div>`);
+}
+function viewResult(gid) {
+  const g = gameById(gid), r = todayGames()[gid]; if (!r) return viewHome();
+  const nx = nextUnplayed(), grid = (r.grid || "");
+  const needName = Backend.on && !myName();
+  return `<div class="top"><h1 style="font-size:1.6rem">${esc(g.name)}</h1></div>
+    <p class="note" style="margin:6px 0 0">${DAY}</p>
+    <div class="big">${r.score} <span style="font-size:1.1rem;font-weight:400;color:var(--mut)">of 500</span></div>
+    <div class="grid" aria-label="Round results">${esc(grid)}</div>
+    <p id="plc" class="note">${Backend.on ? (r.posted ? "Finding your place…" : (myName() ? "Posting your score…" : "")) : "Standings aren't switched on for this site yet. Your score is saved on this device."}</p>
+    ${needName ? `<label for="nm">Pick a nickname to join the standings</label><input class="in" id="nm" maxlength="20" placeholder="2 to 20 characters"><button class="btn" data-a="setname">Save and post</button>` : ""}
+    <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">${nx ? `<button class="btn" data-a="open" data-g="${nx.id}">Next: ${esc(nx.name)}</button>` : ""}
+    <button class="btn alt" data-a="share">Copy result</button><button class="btn alt" data-a="nav" data-v="home">Back to games</button></p>`;
+}
+function viewBoard() {
+  const kinds = [["total", "All five today"], ...GAMES.map(g => [g.id, g.name]), ["xp", "All-time XP"], ["streak", "Streak"]];
+  return `<div class="top"><h1>Standings</h1></div>${tabsHTML()}
+    <div class="sub" role="group" aria-label="Choose a board">${kinds.map(k => `<button aria-pressed="${boardKind === k[0]}" data-a="bk" data-k="${k[0]}">${esc(k[1])}</button>`).join("")}</div>
+    <div id="rows" aria-live="polite"><p class="note">Loading…</p></div>`;
+}
+function viewMe() {
+  const xp = totalXP(), ri = rankOf(xp), nx = RANKS[ri + 1], pct = nx ? Math.round((xp - RANKS[ri][1]) / (nx[1] - RANKS[ri][1]) * 100) : 100, s = hubStats();
+  return `<div class="top"><h1>Profile</h1></div>${tabsHTML()}
+    <h2 style="margin-top:6px">${esc(RANKS[ri][0])}</h2>
+    <div class="xp"><i style="width:${pct}%"></i></div>
+    <p class="note">${fmt(xp)} XP${nx ? ", " + fmt(nx[1] - xp) + " to " + esc(nx[0]) : ", the top rank"}. ${s.streak}-day streak.</p>
+    <label for="nm">Nickname</label><input class="in" id="nm" maxlength="20" value="${esc(myName())}" placeholder="2 to 20 characters"><button class="btn" data-a="savename">Save nickname</button>
+    <h2>Badges (${BADGES.filter(b => H.badges[b.id]).length} of ${BADGES.length})</h2>
+    <div class="bg">${BADGES.map(b => `<div class="b ${H.badges[b.id] ? "" : "off"}"><b>${esc(b.n)}</b>${esc(b.d)}</div>`).join("")}</div>`;
+}
+
+let SR = null, embedHash = "";
+function viewStudy() {
+  const r = R.rounds[R.i], n = R.rounds.length, rev = r.picked !== null, b = r.b, s = STUDY.find(x => x.id === R.tid);
+  const opts = b.choices.map((c, k) => { let cl = "opt"; if (rev) { if (k === b.answer) cl += " good"; else if (k === r.picked) cl += " bad"; }
+    return `<button class="${cl}" data-a="spick" data-k="${k}" ${rev ? "disabled" : ""}>${esc(c)}</button>`; }).join("");
+  return `<div class="top"><h1 style="font-size:1.45rem">${esc(s.name)}</h1><button class="btn alt" data-a="quit">Leave</button></div>
+    <div class="bar" style="margin-top:12px"><i style="width:${R.i / n * 100}%"></i></div>
+    <div class="meta"><span>Question ${R.i + 1} of ${n}</span><span>${R.right} right</span></div>
+    <p class="q">${esc(b.q)}</p>${opts}
+    ${rev ? `<div class="fb">${r.picked === b.answer ? "Correct. " : "The answer is " + "ABCDE"[b.answer] + ". "}${esc(b.ref)}${b.note ? "<br><small>" + esc(b.note) + "</small>" : ""}</div><button class="btn" data-a="snext">${R.i === n - 1 ? "Finish" : "Next"}</button>` : ""}`;
+}
+function viewStudyResult() {
+  const s = STUDY.find(x => x.id === SR.tid);
+  return `<div class="top"><h1 style="font-size:1.6rem">${esc(s.name)}</h1></div>
+    <div class="big">${SR.right} <span style="font-size:1.1rem;font-weight:400;color:var(--mut)">of ${SR.n}</span></div>
+    <p class="note">+${SR.xp} XP. ${SR.mastered}${SR.total ? " of " + SR.total : ""} questions mastered so far (three right in a row).</p>
+    ${SR.wrong.length ? `<h2 style="margin-top:14px">To review</h2>${SR.wrong.map(b => `<p style="margin:0 0 12px"><b>${esc(b.q)}</b><br>${esc(b.choices[b.answer])}<br><small class="note">${esc(b.ref)}</small></p>`).join("")}` : `<p>A clean sweep.</p>`}
+    <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-a="study" data-t="${SR.tid}">Another ten</button><button class="btn alt" data-a="nav" data-v="home">Back to games</button></p>`;
+}
+function viewEmbed() {
+  const sep = QUIZ_URL.indexOf("?") >= 0 ? "&" : "?";
+  return `<div class="top"><h1 style="font-size:1.45rem">Quiz of Concord</h1><button class="btn alt" data-a="nav" data-v="home">Back to games</button></div>
+    <iframe class="frame" title="Quiz of Concord" src="${QUIZ_URL}${sep}embed=1${embedHash}"></iframe>`;
+}
+
+/* Quiz of Concord's questions are read straight from the quiz page, so they stay in one place. */
+let CONC = null, concPromise = null;
+function loadConcord() {
+  if (CONC) return Promise.resolve(CONC);
+  if (!concPromise) concPromise = new Promise((res, rej) => {
+    const f = document.createElement("iframe"); f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
+    f.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
+    const t = setTimeout(() => { f.remove(); rej(new Error("timeout")); }, 20000);
+    f.onload = () => {
+      try {
+        const raw = f.contentWindow.eval("typeof BANK==='undefined'?null:JSON.stringify(BANK.map(function(b){return {id:b.id,q:b.q,choices:b.choices,answer:b.answer,ref:b.ref,note:b.note}}))");
+        clearTimeout(t); if (!raw) throw new Error("no BANK"); CONC = JSON.parse(raw); f.remove(); res(CONC);
+      } catch (e) { clearTimeout(t); f.remove(); rej(e); }
+    };
+    f.src = QUIZ_URL + (QUIZ_URL.indexOf("?") >= 0 ? "&" : "?") + "bank=1";
+    document.body.appendChild(f);
+  });
+  return concPromise.catch(e => { concPromise = null; throw e; });
+}
+async function startStudy(id) {
+  let bank;
+  if (id === "lutheran") {
+    if (!CONC) toast("Loading the Quiz of Concord questions…");
+    try { bank = (await loadConcord()).map(b => ({id: "c" + (b.id != null ? b.id : hash(b.q)), q: b.q, choices: b.choices, answer: b.answer, ref: b.ref || "", note: b.note || ""})); }
+    catch (e) { console.warn(e); toast("Couldn't read the quiz page. Check that quiz.html is in the same folder."); return; }
+  } else bank = TR.find(t => t.id === id).bank;
+  const st = H.study[id] || (H.study[id] = {});
+  const pick = bank.map(b => ({b, k: (st[b.id] ? st[b.id].box : 0) + Math.random() * 1.5})).sort((x, y) => x.k - y.k).slice(0, 10).map(x => x.b);
+  R = {game: "study", tid: id, bank, rounds: pick.map(b => ({b, picked: null})), i: 0, right: 0};
+  view = "study"; render();
+}
+function finishStudy() {
+  const wrong = R.rounds.filter(r => r.picked !== r.b.answer), xp = R.right * 10 + wrong.length * 2;
+  addXP(xp);
+  const rr = H.runs[R.tid] || (H.runs[R.tid] = {n: 0, best: 0}); rr.n++; rr.best = Math.max(rr.best, R.right);
+  const d = ldStr(new Date()); if (!H.days.includes(d)) H.days.push(d);
+  const st = H.study[R.tid] || {};
+  SR = {tid: R.tid, right: R.right, n: R.rounds.length, xp, wrong: wrong.map(r => r.b), total: TR.some(t => t.id === R.tid) ? R.bank.length : 0,
+        mastered: R.bank.filter(b => st[b.id] && st[b.id].box >= 3).length};
+  save(); checkBadges(); syncPlayer();
+  R = null; view = "studyresult"; render();
+}
+
+/* =====================================================================
+   RENDER + EVENTS
+   ===================================================================== */
+let cdTimer = null;
+function render() {
+  let h;
+  if (view === "home") h = viewHome();
+  else if (view === "game") h = ({concord: viewConcord, who: viewWho, first: viewFirst, verse: viewVerse, order: viewOrder, pin: viewPin})[R.game]();
+  else if (view === "result") h = viewResult(resultFor);
+  else if (view === "study") h = viewStudy();
+  else if (view === "studyresult") h = viewStudyResult();
+  else if (view === "embed") h = viewEmbed();
+  else if (view === "board") h = viewBoard();
+  else h = viewMe();
+  $root.innerHTML = h;
+  $root.classList.toggle("wide", view === "embed");
+  window.scrollTo(0, 0);
+  clearInterval(cdTimer);
+  if (view === "home") {
+    cdTimer = setInterval(() => { const e = document.getElementById("cd"); if (e) e.textContent = "New games in " + cdText(); if (dayKey() !== DAY) { DAY = dayKey(); applyTheme(); render(); } }, 1000);
+    GAMES.forEach(g => { const r = todayGames()[g.id]; if (r && Backend.on && !PL[DAY + g.id]) Backend.place(DAY, g.id, r.score).then(p => { PL[DAY + g.id] = p; if (view === "home") render(); }).catch(() => {}); });
+  }
+  if (view === "board") loadBoard();
+  if (view === "result") loadPlace();
+  if (view === "game" && R.game === "pin") mountPin();
+}
+async function loadPlace() {
+  const r = todayGames()[resultFor], el = document.getElementById("plc"); if (!el || !Backend.on) return;
+  if (!r.posted && myName()) { await postDay(DAY); }
+  try { const p = await Backend.place(DAY, resultFor, r.score); PL[DAY + resultFor] = p;
+    const e2 = document.getElementById("plc"); if (e2) e2.textContent = r.posted ? "You placed #" + p.rank + " of " + p.total + " today." : ""; } catch (e) { const e2 = document.getElementById("plc"); if (e2) e2.textContent = ""; }
+}
+async function loadBoard() {
+  const box = document.getElementById("rows"); if (!box) return;
+  if (!Backend.on) { box.innerHTML = `<p class="note">Standings aren't switched on for this site yet.</p>`; return; }
+  try {
+    const rows = (boardKind === "xp" || boardKind === "streak") ? await Backend.topPlayers(boardKind) : await Backend.top(DAY, boardKind);
+    const val = r => boardKind === "xp" ? fmt(r.xp) + " XP" : boardKind === "streak" ? r.streak + " days" : fmt(r.score);
+    if (view !== "board" || document.getElementById("rows") !== box) return;
+    box.innerHTML = rows.length ? rows.map((r, i) => `<div class="lb ${r.id === Backend.uid ? "me" : ""}"><span class="r">${i + 1}</span><span class="nm">${esc(r.name || "?")}</span><span class="v">${val(r)}</span></div>`).join("")
+      : `<p class="note">Nobody has played this one yet today. Be the first.</p>`;
+  } catch (e) { console.warn(e); box.innerHTML = `<p class="note">Couldn't load this board. Check your connection and try again.</p>`; }
+}
+
+function start(gid) {
+  if (todayGames()[gid]) { view = "result"; resultFor = gid; return render(); }
+  if (gid === "concord") return startConcord();
+  R = {game: gid, rounds: BUILD[gid](DAY), i: 0, score: 0, grid: ""};
+  view = "game"; render();
+}
+function finishGame() {
+  const g = gameById(R.game), t = todayGames();
+  t[g.id] = {score: R.score, grid: R.grid, posted: false};
+  addXP(Math.round(R.score / 10) + 10);
+  if (GAMES.every(x => t[x.id])) { addXP(50); toast("Full board! +50 XP"); }
+  const d = ldStr(new Date()); if (!H.days.includes(d)) H.days.push(d); if (H.days.length > 400) H.days.shift();
+  save(); checkBadges(); postDay(DAY);
+  resultFor = g.id; view = "result"; R = null; render();
+}
+function advance() { R.i++; if (R.i >= R.rounds.length) finishGame(); else render(); }
+
+function haversine(a, b) {
+  const rad = x => x * Math.PI / 180, dLat = rad(b[0] - a[0]), dLon = rad(b[1] - a[1]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+
+/* ---- maps: Leaflet when it loads, otherwise a plain grid that works offline ---- */
+function PlaneMap(el, b) {
+  const W = 600, Ht = Math.max(200, Math.round(W * (b[1][0] - b[0][0]) / (b[1][1] - b[0][1])));
+  const xy = ll => [(ll[1] - b[0][1]) / (b[1][1] - b[0][1]) * W, (b[1][0] - ll[0]) / (b[1][0] - b[0][0]) * Ht];
+  let lines = ""; for (let lat = Math.ceil(b[0][0] / 5) * 5; lat < b[1][0]; lat += 5) { const y = xy([lat, b[0][1]])[1]; lines += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#9aa5b4" stroke-width=".6"/>`; }
+  for (let lon = Math.ceil(b[0][1] / 5) * 5; lon < b[1][1]; lon += 5) { const x = xy([b[0][0], lon])[0]; lines += `<line y1="0" y2="${Ht}" x1="${x}" x2="${x}" stroke="#9aa5b4" stroke-width=".6"/>`; }
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:100%;display:block;touch-action:manipulation" preserveAspectRatio="xMidYMid meet">${lines}<g id="pm"></g></svg>`;
+  const svg = el.querySelector("svg"), g = svg.querySelector("#pm");
+  const dot = (ll, col) => { const [x, y] = xy(ll); return `<circle cx="${x}" cy="${y}" r="9" fill="${col}" stroke="#fff" stroke-width="2.5"/>`; };
+  let gl = null;
+  return {
+    onClick(cb) { svg.addEventListener("click", e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; cb([b[1][0] - y * (b[1][0] - b[0][0]), b[0][1] + x * (b[1][1] - b[0][1])]); }); },
+    setGuess(ll) { gl = ll; g.innerHTML = dot(ll, "#2b4a9b"); },
+    showTruth(t, gs) { const a = xy(gs), c = xy(t); g.innerHTML = `<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="#444" stroke-width="2" stroke-dasharray="6 6"/>` + dot(gs, "#2b4a9b") + dot(t, "#1f7a43"); },
+    invalidate() {}
+  };
+}
+function LeafMap(el, b) {
+  const map = L.map(el, {zoomSnap: 0.5, attributionControl: true});
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", {attribution: "&copy; OpenStreetMap contributors &copy; CARTO", subdomains: "abcd", maxZoom: 12}).addTo(map);
+  map.fitBounds(b); let gm = null;
+  return {
+    onClick(cb) { map.on("click", e => cb([e.latlng.lat, e.latlng.lng])); },
+    setGuess(ll) { if (gm) gm.setLatLng(ll); else gm = L.circleMarker(ll, {radius: 9, color: "#fff", weight: 2.5, fillColor: "#2b4a9b", fillOpacity: 1}).addTo(map); },
+    showTruth(t, g) { L.circleMarker(t, {radius: 9, color: "#fff", weight: 2.5, fillColor: "#1f7a43", fillOpacity: 1}).addTo(map); L.polyline([g, t], {color: "#444", dashArray: "6 6", weight: 2}).addTo(map); map.fitBounds([g, t], {padding: [50, 50], maxZoom: 9}); },
+    invalidate() { map.invalidateSize(); }
+  };
+}
+let leafPromise = null;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(true);
+  if (window.__PLANE) return Promise.resolve(false);
+  if (!leafPromise) leafPromise = new Promise(res => {
+    const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    s.onload = () => res(!!window.L); s.onerror = () => res(false); setTimeout(() => res(!!window.L), 6000); document.head.appendChild(s);
+  });
+  return leafPromise;
+}
+let guess = null;
+async function mountPin() {
+  const r = R.rounds[R.i], reg = REGIONS[r.p[4]], el = document.getElementById("map"); guess = null;
+  const ok = await loadLeaflet(); if (!document.getElementById("map") || R.rounds[R.i] !== r) return;
+  const m = ok ? LeafMap(el, reg.b) : PlaneMap(el, reg.b); R.map = m; m.invalidate();
+  m.onClick(ll => { if (r.confirmed) return; guess = ll; m.setGuess(ll); document.getElementById("pinok").disabled = false; });
+}
+function confirmPin() {
+  const r = R.rounds[R.i], reg = REGIONS[r.p[4]], truth = [r.p[2], r.p[3]];
+  r.km = haversine(guess, truth); r.pts = Math.round(100 * Math.exp(-r.km / reg.scale)); r.confirmed = true;
+  R.score += r.pts; R.grid += r.pts >= 80 ? "🟩" : r.pts >= 40 ? "🟨" : "🟥";
+  R.map.showTruth(truth, guess);
+  document.getElementById("pinfb").innerHTML = `<div class="fb">${esc(r.p[0])} is about ${fmt(Math.round(r.km))} km from your pin. +${r.pts} points.</div>`;
+  const b = document.getElementById("pinok"); b.textContent = R.i === R.rounds.length - 1 ? "Finish" : "Next"; b.dataset.a = "next"; b.disabled = false;
+}
+
+$root.addEventListener("click", e => {
+  const el = e.target.closest("[data-a]"); if (!el || el.disabled) return;
+  const a = el.dataset.a, k = +el.dataset.k, r = R && R.rounds[R.i];
+  switch (a) {
+    case "nav": view = el.dataset.v; return render();
+    case "open": return start(el.dataset.g);
+    case "quit": R = null; view = "home"; return render();
+    case "next": return advance();
+    case "who": {
+      if (r.done) return;
+      if (r.opts[k] === r.f.n) { r.pts = [100, 60, 30][r.stage]; r.done = true; R.score += r.pts; R.grid += ["🟩", "🟨", "🟧"][r.stage]; }
+      else { r.wrong.push(k); if (r.stage < 2) r.stage++; else { r.done = true; R.grid += "🟥"; } }
+      return render();
+    }
+    case "clue": if (r.stage < 2) r.stage++; return render();
+    case "first": {
+      if (r.picked !== null) return; r.picked = k; const earlier = r.a[1] < r.b[1] ? 0 : 1;
+      if (k === earlier) { R.score += 50; R.grid += "🟩"; } else R.grid += "🟥"; return render();
+    }
+    case "verse": {
+      if (r.picked !== null) return; r.picked = k;
+      if (r.opts[k] === r.v[1]) { R.score += 100; R.grid += "🟩"; } else R.grid += "🟥"; return render();
+    }
+    case "ord": {
+      if (r.done) return; const pos = r.seq.indexOf(k);
+      if (pos >= 0) r.seq.splice(pos, 1); else r.seq.push(k); return render();
+    }
+    case "ordclear": r.seq = []; return render();
+    case "ordcheck": {
+      r.done = true; r.pts = r.seq.reduce((n, v, i) => n + (v === i ? 20 : 0), 0); R.score += r.pts;
+      R.grid += r.pts === 100 ? "🟩" : r.pts >= 60 ? "🟨" : "🟥"; return render();
+    }
+    case "conc": {
+      if (r.picked !== null) return; r.picked = k; const ok = k === r.b.answer;
+      if (ok) { R.score += 50; R.grid += "🟩"; } else R.grid += "🟥";
+      const st = H.study.lutheran || (H.study.lutheran = {}), s = st[r.b.id] || (st[r.b.id] = {seen: 0, right: 0, box: 0});
+      s.seen++; if (ok) { s.right++; s.box = Math.min(5, s.box + 1); } else s.box = 0;
+      save(); return render();
+    }
+    case "study": return startStudy(el.dataset.t);
+    case "embed": embedHash = el.dataset.h || ""; view = "embed"; return render();
+    case "spick": {
+      if (r.picked !== null) return; r.picked = k; const ok = k === r.b.answer;
+      const st = H.study[R.tid] || (H.study[R.tid] = {}), s = st[r.b.id] || (st[r.b.id] = {seen: 0, right: 0, box: 0});
+      s.seen++; if (ok) { s.right++; s.box = Math.min(5, s.box + 1); R.right++; } else s.box = 0;
+      save(); return render();
+    }
+    case "snext": R.i++; if (R.i >= R.rounds.length) return finishStudy(); return render();
+    case "pinok": return confirmPin();
+    case "bk": boardKind = el.dataset.k; return render();
+    case "setname": case "savename": {
+      const n = cleanName(document.getElementById("nm").value);
+      if (!n) { toast("Use 2 to 20 letters, numbers, spaces or . _ ' -"); return; }
+      H.name = n; save(); syncPlayer(); toast("Nickname saved");
+      if (a === "setname") { render(); } else render(); return;
+    }
+    case "share": {
+      const t = todayGames(), lines = GAMES.filter(g => t[g.id]).map(g => g.name + " " + t[g.id].grid + " " + t[g.id].score);
+      const txt = "Christian Daily " + DAY + "\n" + lines.join("\n") + "\nTotal " + dayTotal();
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Copied"), () => prompt("Copy this:", txt)); return;
+    }
+  }
+});
+
+/* ---------------- start ---------------- */
+applyTheme(); render();
+window.__HUB = {state: () => H, day: () => DAY, games: GAMES, build: BUILD};
+Backend.init && Backend.init().then(() => { syncPlayer(); if (view === "home") render(); });
+})();
+</script>
+</body>
+</html>
